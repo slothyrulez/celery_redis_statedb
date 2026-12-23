@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - Unreleased
+
+### Security
+- Worker logs no longer contain the Redis password: only the scheme, host, port and db are logged
+- Errors for malformed Redis URLs no longer quote parts of the URL, which could include the password
+
+### Added
+- `--redis-statedb` declares the `CELERY_WORKER_REDIS_STATEDB` environment variable, which keeps a URL with a password out of the command line
+- WARNING when persistence is disabled because the URL is not `redis://` or `rediss://`, and INFO when no URL is set
+
+### Changed
+- A Redis URL with an unescaped `/`, `?` or `#` in the password, or an unescaped `@` after the host, now always fails at worker start; some were previously accepted, most with the wrong host
+
+### Fixed
+- `__version__` now matches the package version
+
 ## [0.2.0] - 2025-11-23
 
 ### Added

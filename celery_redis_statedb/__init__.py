@@ -10,7 +10,7 @@ from celery_redis_statedb.state import RedisPersistent, RedisStateDB
 if TYPE_CHECKING:
     from celery import Celery
 
-__version__ = "0.1.0"
+__version__ = "0.2.1"
 __all__ = [
     "RedisStateDB",
     "RedisStatePersistence",
@@ -58,7 +58,10 @@ def install_redis_statedb(app: "Celery") -> None:
             ("--redis-statedb",),
             type=str,
             default=None,
-            help="Redis URL for state persistence (e.g., redis://localhost:6379/0). ",
+            envvar="CELERY_WORKER_REDIS_STATEDB",
+            help="Redis URL for state persistence (e.g., redis://localhost:6379/0)."
+            " If it contains a password, set it with the CELERY_WORKER_REDIS_STATEDB"
+            " environment variable instead.",
         )
     )
     app.user_options["worker"].add(

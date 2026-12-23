@@ -83,7 +83,17 @@ install_redis_statedb(app)
 
 ### Method 3: Environment Variables
 
-Configure additional settings via environment variables:
+The Redis URL can come from `CELERY_WORKER_REDIS_STATEDB` instead of `--redis-statedb`. Use it when the URL contains a password, so that the password does not appear in the command line or process list:
+
+```bash
+export CELERY_WORKER_REDIS_STATEDB='rediss://user:password@redis.example.com:6379/0?ssl_cert_reqs=required'
+
+celery -A myapp worker --loglevel=info
+```
+
+Percent-encode special characters in the username and password (for example, `/` as `%2F`, `#` as `%23`, `?` as `%3F`, `@` as `%40`). The option takes precedence if both are set. The package logs only the scheme, host, port and db of the URL.
+
+Additional settings:
 
 ```bash
 # Optional: Custom key prefix (default: celery:worker:state:)
@@ -138,10 +148,11 @@ The migration should only be run **once** during the transition from file-based 
 
 ## Configuration Options
 
-Configuration can be set via Celery app configuration (`app.conf`) or environment variables:
+Configuration can be set via Celery app configuration (`app.conf`), environment variables or, for the Redis URL, the command line:
 
 | Configuration Key | Environment Variable | Default | Description |
 |------------------|---------------------|---------|-------------|
+| `--redis-statedb` (command line only) | `CELERY_WORKER_REDIS_STATEDB` | none | Redis URL (`redis://` or `rediss://`). Persistence is disabled without it |
 | `redis_state_key_prefix` | `CELERY_REDIS_STATE_KEY_PREFIX` | `celery:worker:state:` | Base prefix for Redis keys (worker hostname is appended) |
 
 **Example using app.conf:**
@@ -298,6 +309,10 @@ GET celery:worker:state:worker1@host1:zrevoked
 **Issue:** `DuplicateNodenameWarning` on worker startup
 - **Cause:** Another worker with the same nodename is already registered
 - **Solution:** Ensure each worker has a unique hostname
+
+**Issue:** State not persisting, with "State persistence is disabled" in the worker log
+- **Cause:** The Redis URL does not start with `redis://` or `rediss://`
+- **Solution:** Fix `--redis-statedb` or `CELERY_WORKER_REDIS_STATEDB`. If neither is set, the worker says so at INFO level only
 
 **Issue:** State not persisting across restarts
 - **Cause:** Worker hostname changes between restarts

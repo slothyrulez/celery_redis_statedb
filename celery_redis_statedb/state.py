@@ -7,6 +7,8 @@ import redis
 from celery.utils.collections import LimitedSet  # type: ignore[attr-defined]
 from kombu.serialization import pickle, pickle_protocol  # type: ignore[attr-defined]
 
+from celery_redis_statedb.url import describe_redis_url, validate_redis_url
+
 if TYPE_CHECKING:
     pass
 
@@ -52,8 +54,9 @@ class RedisStateDB:
             retry_delay: Delay between retries in seconds
 
         Raises:
-            ImproperlyConfigured: If redis library is not installed
+            ValueError: If redis_url is malformed
         """
+        validate_redis_url(redis_url)
         self.redis_url = redis_url
         self.worker_name = worker_name
         # Include worker name in key prefix for isolation
@@ -190,7 +193,7 @@ class RedisPersistent:
         logger.info(
             "[redis-statedb] Initializing persistent state for worker=%s from %s key_prefix=%s",
             self.worker_name,
-            self.redis_url,
+            describe_redis_url(self.redis_url),
             self.key_prefix,
         )
         # Load existing state from Redis
