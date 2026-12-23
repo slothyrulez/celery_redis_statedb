@@ -209,3 +209,6 @@ __marimo__/
 tmp/
 .claude
 .python-version
+
+# Auto Claude data directory
+.auto-claude/
