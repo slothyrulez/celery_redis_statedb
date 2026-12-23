@@ -47,6 +47,7 @@ class TestInstallRedisStateDB:
         assert redis_opt.type.name == "text"  # str type in Click
         assert redis_opt.default is None
         assert "Redis URL for state persistence" in redis_opt.help
+        assert redis_opt.envvar == "CELERY_WORKER_REDIS_STATEDB"
 
         # Find --migrate-statedb option
         migrate_opt = next(opt for opt in options if "--migrate-statedb" in opt.opts)

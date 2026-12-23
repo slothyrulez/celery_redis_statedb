@@ -7,6 +7,7 @@ from celery import bootsteps
 
 from celery_redis_statedb.migration import StateDBMigrator
 from celery_redis_statedb.state import RedisPersistent
+from celery_redis_statedb.url import describe_redis_url
 
 if TYPE_CHECKING:
     from celery.apps.worker import Worker
@@ -52,10 +53,19 @@ class RedisStatePersistence(bootsteps.Step):
 
     def _should_enable(self, worker: "Worker", redis_statedb: str | None) -> bool:
         # Prioritize --redis-statedb over --statedb
-        if redis_statedb:
-            return redis_statedb.startswith(("redis://", "rediss://"))
+        if not redis_statedb:
+            logger.info("[redis-statedb] No Redis URL set, state persistence is disabled")
+            return False
 
-        return False
+        if not redis_statedb.startswith(("redis://", "rediss://")):
+            # Do not log the value: it may contain a password
+            logger.warning(
+                "[redis-statedb] State persistence is disabled, revoked tasks will be forgotten "
+                "on restart: the Redis URL must start with redis:// or rediss://"
+            )
+            return False
+
+        return True
 
     def create(self, worker: "Worker") -> None:
         if not self.enabled:
@@ -79,7 +89,7 @@ class RedisStatePersistence(bootsteps.Step):
         logger.info(
             "[redis-statedb] Setting up persistence for worker=%s: %s",
             worker_name,
-            redis_url,
+            describe_redis_url(redis_url),
         )
 
         try:
